@@ -1,0 +1,323 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F3F4F6">
+<meta name="description" content="消防器材选用练习 · 17 题 · 随机出题即时判分">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="灭火器选择题">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>灭火器选择题</title>
+<style>
+:root{--bg:#F3F4F6;--card:#fff;--bd:#E5E7EB;--tx:#1F2328;--mut:#6B7280;--faint:#9CA3AF;--pri:#2563EB;--ok:#16A34A;--ok-bg:#EAF7EF;--ok-d:#14532D;--no:#DC2626;--no-bg:#FDECEC;--no-d:#7F1D1D;--soft:#F3F4F6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overscroll-behavior:none}
+#app{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.on{display:flex}
+.tag{font-size:12px;color:var(--faint);letter-spacing:.02em}
+h1{font-size:23px;margin:6px 0 4px;line-height:1.3}
+.meta{font-size:13px;color:var(--mut);margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px}
+.settings{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin-top:16px;font-size:15px}
+.settings select{font-family:inherit;font-size:15px;border:1px solid var(--bd);background:var(--soft);border-radius:10px;padding:8px 10px;color:var(--tx)}
+.btn{display:block;width:100%;border:none;border-radius:13px;padding:15px;font-size:16px;font-weight:600;font-family:inherit;background:var(--pri);color:#fff;margin-top:12px}
+.btn:active{opacity:.85}
+.btn:disabled{background:#E5E7EB;color:#9CA3AF}
+.btn.ghost{background:#fff;border:1px solid #D1D5DB;color:var(--tx)}
+.btn.ghost:disabled{color:#9CA3AF;border-color:var(--bd)}
+.spacer{flex:1}
+.hint{font-size:12px;color:var(--faint);line-height:1.7;margin:14px 0 0}
+.box{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:14px}
+.box p{margin:3px 0;font-size:13px;color:var(--mut);line-height:1.6}
+.box .sub{font-size:12px;color:var(--faint);margin-top:6px}
+
+/* ---- 答题页 ---- */
+.qhead{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mut)}
+.qhead .score b{font-weight:700}
+.ok-t{color:var(--ok)}
+.no-t{color:var(--no)}
+.bar{height:6px;background:var(--bd);border-radius:3px;margin:10px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:3px;transition:width .25s ease;width:0}
+.qtext{font-size:19px;line-height:1.5;margin:0 0 16px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:9px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.opt{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:13px;font-size:16px;line-height:1.4;color:var(--tx);font-family:inherit;transition:background .15s,border-color .15s}
+.opt:active{transform:scale(.995)}
+.opt .bd{flex:0 0 26px;height:26px;border-radius:8px;background:var(--soft);color:var(--mut);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-top:1px}
+.opt .tx{flex:1;padding-top:2px;word-break:break-word}
+.opt.correct{background:var(--ok-bg);border-color:var(--ok)}
+.opt.correct .bd{background:var(--ok);color:#fff}
+.opt.correct .tx{color:var(--ok-d)}
+.opt.wrong{background:var(--no-bg);border-color:var(--no)}
+.opt.wrong .bd{background:var(--no);color:#fff}
+.opt.wrong .tx{color:var(--no-d)}
+.opt.dim{opacity:.42}
+.fb{margin-top:12px;font-size:15px;font-weight:600;line-height:1.5;min-height:22px}
+.fb .exp{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:5px}
+.qfoot{padding-top:12px}
+
+/* ---- 结果页 ---- */
+.big{font-size:44px;font-weight:700;color:var(--ok);line-height:1}
+.big span{font-size:20px;color:var(--mut);font-weight:400}
+.badge{font-size:14px;font-weight:600;margin-left:10px}
+.wrongs{flex:1;min-height:0;overflow-y:auto;margin-top:10px;padding:4px 14px}
+.wrongs .item{padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px;line-height:1.6}
+.wrongs .item:last-child{border-bottom:none}
+.wrongs .item .qa{color:var(--tx)}
+.wrongs .item .ya{color:var(--no);font-size:13px}
+.wrongs .item .ra{color:var(--ok);font-size:13px}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="s-start" class="screen">
+    <div class="tag">本地题库 · 离线可用</div>
+    <h1 id="title">消防器材选用</h1>
+    <p class="meta" id="meta">共 17 道题 · 每题 7 个选项</p>
+    <div class="card settings">
+      <span>本局题数</span>
+      <select id="count"></select>
+    </div>
+    <div class="box">
+      <p>· 题目顺序随机，一局内不重复</p>
+      <p>· 每题 7 个选项，顺序每次打乱</p>
+      <p>· 点选项立即判对错，答错显示正确答案</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="btn-start">开始练习</button>
+    <button class="btn ghost" id="btn-wrong" style="display:none">只练错题</button>
+    <p class="hint">提示：一轮结束后可以只重做答错的题。<br>
+        想当 app 用：安卓 Chrome 菜单「添加到主屏幕」，iPhone Safari 分享「添加到主屏幕」。</p>
+  </section>
+
+  <section id="s-quiz" class="screen">
+    <div class="qhead">
+      <span id="qidx">第 1 / 17 题</span>
+      <span class="score"><b class="ok-t" id="scok">✓ 0</b>&nbsp;&nbsp;<b class="no-t" id="scno">✗ 0</b></span>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <h2 class="qtext" id="qtext"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb"></div>
+    <div class="qfoot">
+      <button class="btn" id="btn-next" disabled>下一题</button>
+    </div>
+  </section>
+
+  <section id="s-result" class="screen">
+    <div class="tag">本轮结束</div>
+    <div style="margin:6px 0 2px"><span class="big" id="rscore">0</span><span class="big"><span id="rtotal"> / 17</span></span><span class="badge" id="rbadge"></span></div>
+    <p class="meta" id="rmeta"></p>
+    <div id="rwrongwrap" style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <p class="meta" style="margin-top:14px" id="rwtitle">错题回顾</p>
+      <div class="card wrongs" id="rwrongs"></div>
+    </div>
+    <button class="btn" id="btn-again">再来一轮</button>
+    <button class="btn ghost" id="btn-redo">只重做错题</button>
+    <button class="btn ghost" id="btn-home">返回首页</button>
+  </section>
+</div>
+
+<script>
+const BANK = {"title": "消防器材选用", "questions": [{"q": "金属化工品（钠）起火，应选用哪种灭火器材？", "answer": "沙桶"}, {"q": "露天木材起火，应选用哪种灭火器材？", "answer": "水基灭火器"}, {"q": "档案馆起火，应选用哪种灭火器材？", "answer": "二氧化碳灭火器"}, {"q": "烟花爆竹店起火，应选用哪种灭火器材？", "answer": "干粉灭火器"}, {"q": "危化设备起火，应选用哪种灭火器材？", "answer": "沙桶"}, {"q": "大型物流中转站起火，应选用哪种灭火器材？", "answer": "移动拖车式干粉灭火器"}, {"q": "固态化工品起火，应选用哪种灭火器材？", "answer": "二氧化碳灭火器"}, {"q": "贵重设备起火，应选用哪种灭火器材？", "answer": "二氧化碳灭火器"}, {"q": "空调起火，应选用哪种灭火器材？", "answer": "二氧化碳灭火器"}, {"q": "电焊起火，应选用哪种灭火器材？", "answer": "二氧化碳灭火器"}, {"q": "制冷设备起火，应选用哪种灭火器材？", "answer": "二氧化碳灭火器"}, {"q": "船舶机舱柴油起火，应选用哪种灭火器材？", "answer": "泡沫灭火器"}, {"q": "液态化工品起火，应选用哪种灭火器材？", "answer": "干粉灭火器"}, {"q": "房子电线起火，应选用哪种灭火器材？", "answer": "干粉灭火器"}, {"q": "烟花爆竹车起火，应选用哪种灭火器材？", "answer": "二氧化碳灭火器"}, {"q": "高压柜起火，应选用哪种灭火器材？", "answer": "干粉灭火器"}, {"q": "大型粮仓起火，应选用哪种灭火器材？", "answer": "水枪"}], "options": ["二氧化碳灭火器", "干粉灭火器", "水基灭火器", "泡沫灭火器", "沙桶", "水枪", "移动拖车式干粉灭火器"]};
+
+const LETTERS = "ABCDEFGHIJKLMN";
+const $ = (id) => document.getElementById(id);
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const state = { pool: [], round: [], idx: 0, correct: 0, answered: 0, wrong: [], startAt: 0, locked: false };
+
+function questionsOf(bank) {
+  return (bank.questions || []).map((q, i) => ({
+    no: i + 1,
+    text: String(q.q || q.question || "").trim(),
+    answer: String(q.answer !== undefined ? q.answer : "").trim(),
+    explanation: String(q.explanation || "").trim(),
+  })).filter(q => q.text && q.answer);
+}
+
+const ALL = questionsOf(BANK);
+const OPTS = (BANK.options || []).map(String);
+const OPTIONS = OPTS.length ? OPTS : Array.from(new Set(ALL.map(q => q.answer)));
+const OPT_N = OPTIONS.length;
+
+function show(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+  $("s-" + name).classList.add("on");
+}
+
+function fmtTime(ms) {
+  const s = Math.round(ms / 1000);
+  return s < 60 ? s + " 秒" : Math.floor(s / 60) + " 分 " + (s % 60) + " 秒";
+}
+
+/* ---------------- 首页 ---------------- */
+function initHome() {
+  $("title").textContent = BANK.title || "选择题";
+  $("meta").textContent = "共 " + ALL.length + " 道题 · 每题 " + OPT_N + " 个选项";
+  const sel = $("count");
+  sel.innerHTML = "";
+  const counts = [ALL.length];
+  [5, 10, 20, 30].forEach(n => { if (n < ALL.length) counts.push(n); });
+  counts.forEach(n => {
+    const o = document.createElement("option");
+    o.value = String(n);
+    o.textContent = n === ALL.length ? "全部（" + n + " 题）" : n + " 题";
+    sel.appendChild(o);
+  });
+  $("btn-wrong").style.display = state.wrong.length ? "block" : "none";
+  if (state.wrong.length) $("btn-wrong").textContent = "只练错题（" + state.wrong.length + "）";
+  show("start");
+}
+
+/* ---------------- 出题 ---------------- */
+function buildRound(pool) {
+  let n = parseInt($("count").value, 10) || pool.length;
+  n = Math.max(1, Math.min(n, pool.length));
+  const picked = pool.slice();
+  shuffle(picked);
+  return picked.slice(0, n).map(q => {
+    const opts = shuffle(OPTIONS.slice());
+    if (!opts.includes(q.answer)) opts[0] = q.answer;
+    return { text: q.text, answer: q.answer, explanation: q.explanation, options: opts, correct: opts.indexOf(q.answer) };
+  });
+}
+
+function startRound(pool) {
+  if (!pool || !pool.length) return;
+  state.pool = pool.slice();
+  state.round = buildRound(state.pool);
+  state.idx = 0; state.correct = 0; state.answered = 0; state.wrong = [];
+  state.startAt = Date.now();
+  renderQuestion();
+  show("quiz");
+}
+
+function renderQuestion() {
+  const q = state.round[state.idx];
+  state.locked = false;
+  $("qidx").textContent = "第 " + (state.idx + 1) + " / " + state.round.length + " 题";
+  $("scok").textContent = "✓ " + state.correct;
+  $("scno").textContent = "✗ " + (state.answered - state.correct);
+  $("bar").style.width = (state.idx / state.round.length * 100) + "%";
+  $("qtext").textContent = q.text;
+  $("fb").textContent = "";
+  const box = $("opts");
+  box.innerHTML = "";
+  q.options.forEach((text, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.dataset.i = String(i);
+    b.innerHTML = '<span class="bd">' + LETTERS[i] + '</span><span class="tx"></span>';
+    b.querySelector(".tx").textContent = text;
+    b.addEventListener("click", () => choose(i));
+    box.appendChild(b);
+  });
+  const nx = $("btn-next");
+  nx.disabled = true;
+  nx.textContent = state.idx + 1 >= state.round.length ? "查看结果" : "下一题";
+  nx.onclick = next;
+  box.scrollTop = 0;
+}
+
+function choose(i) {
+  if (state.locked) return;
+  const q = state.round[state.idx];
+  state.locked = true;
+  state.answered += 1;
+  const ok = i === q.correct;
+  if (ok) state.correct += 1; else state.wrong.push({ q: q, chosen: i });
+  if (navigator.vibrate) { try { navigator.vibrate(ok ? 8 : [0, 18]); } catch (e) {} }
+
+  document.querySelectorAll("#opts .opt").forEach((el, j) => {
+    el.classList.remove("dim");
+    if (j === q.correct) { el.classList.add("correct"); el.querySelector(".bd").textContent = "✓"; }
+    else if (j === i) { el.classList.add("wrong"); el.querySelector(".bd").textContent = "✗"; }
+    else el.classList.add("dim");
+  });
+  $("scok").textContent = "✓ " + state.correct;
+  $("scno").textContent = "✗ " + (state.answered - state.correct);
+  $("bar").style.width = ((state.idx + 1) / state.round.length * 100) + "%";
+
+  const fb = $("fb");
+  fb.textContent = ok ? "✅ 回答正确" : "❌ 回答错误　正确答案：" + LETTERS[q.correct];
+  fb.style.color = ok ? "var(--ok)" : "var(--no)";
+  if (q.explanation) {
+    const s = document.createElement("span");
+    s.className = "exp";
+    s.textContent = "解析：" + q.explanation;
+    fb.appendChild(s);
+  }
+  $("btn-next").disabled = false;
+}
+
+function next() {
+  if (state.idx + 1 >= state.round.length) return showResult();
+  state.idx += 1;
+  renderQuestion();
+}
+
+/* ---------------- 结果 ---------------- */
+function showResult() {
+  const done = state.answered;
+  const rate = done ? Math.round(state.correct / done * 100) : 0;
+  const secs = Date.now() - state.startAt;
+  $("rscore").textContent = String(state.correct);
+  $("rtotal").textContent = " / " + done;
+  const badge = $("rbadge");
+  if (rate >= 100) { badge.textContent = "全部答对！"; badge.style.color = "var(--ok)"; }
+  else if (rate >= 80) { badge.textContent = "掌握得不错"; badge.style.color = "var(--ok)"; }
+  else if (rate >= 60) { badge.textContent = "基本掌握，再练几遍"; badge.style.color = "var(--pri)"; }
+  else { badge.textContent = "还需要多练"; badge.style.color = "var(--no)"; }
+  $("rmeta").textContent = "正确率 " + rate + "% · 用时 " + fmtTime(secs) + " · 本轮 " + state.round.length + " 题";
+
+  const box = $("rwrongs");
+  box.innerHTML = "";
+  if (state.wrong.length) {
+    $("rwtitle").style.display = "block";
+    $("rwtitle").textContent = "错题回顾（" + state.wrong.length + " 题）";
+    state.wrong.forEach((w, n) => {
+      const d = document.createElement("div");
+      d.className = "item";
+      const qa = document.createElement("div"); qa.className = "qa"; qa.textContent = (n + 1) + ". " + w.q.text;
+      const ya = document.createElement("div"); ya.className = "ya"; ya.textContent = "你的答案：" + LETTERS[w.chosen] + ". " + w.q.options[w.chosen];
+      const ra = document.createElement("div"); ra.className = "ra"; ra.textContent = "正确答案：" + LETTERS[w.q.correct] + ". " + w.q.options[w.q.correct];
+      d.appendChild(qa); d.appendChild(ya); d.appendChild(ra);
+      box.appendChild(d);
+    });
+  } else {
+    $("rwtitle").style.display = "none";
+    const d = document.createElement("div");
+    d.className = "item"; d.style.color = "var(--ok)"; d.style.fontWeight = "600";
+    d.textContent = "本轮没有错题 🎉";
+    box.appendChild(d);
+  }
+  const pool = state.wrong.map(w => ({ text: w.q.text, answer: w.q.answer, explanation: w.q.explanation }));
+  $("btn-redo").style.display = pool.length ? "block" : "none";
+  $("btn-again").onclick = () => startRound(state.pool);
+  $("btn-redo").onclick = () => startRound(pool);
+  $("btn-home").onclick = initHome;
+  show("result");
+}
+
+/* ---------------- 启动 ---------------- */
+$("btn-start").addEventListener("click", () => startRound(ALL));
+$("btn-wrong").addEventListener("click", () => startRound(state.wrong.map(w => ({ text: w.q.text, answer: w.q.answer, explanation: w.q.explanation }))));
+document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
+initHome();
+
+/* 暴露给调试用，也方便自动化测试 */
+window.__quiz = { state, ALL, OPTIONS, startRound, choose, next, showResult, initHome, buildRound };
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
